@@ -95,7 +95,7 @@
 <body>
 <header class="wrap">
   <h1>Word to Markdown</h1>
-  <p class="lede">Paste from Word or Google Docs and get clean Markdown, with headings, lists, links, tables, and code blocks.</p>
+  <p class="lede">Paste from Word or Google Docs. Get clean Markdown back, with headings, lists, links, tables, and code blocks.</p>
 </header>
 
 <main class="wrap">
@@ -105,7 +105,7 @@
         <label class="title" for="input">Paste here</label>
         <button type="button" class="text" id="clear">Clear</button>
       </div>
-      <textarea id="input" spellcheck="false" placeholder="Copy from your document, then paste here with Ctrl+V or Cmd+V. You can also type plain text."></textarea>
+      <textarea id="input" spellcheck="false" placeholder="Copy from your document and paste it here with Ctrl+V or Cmd+V. Plain text works too."></textarea>
       <p class="note" id="mode"></p>
     </section>
 
@@ -178,7 +178,7 @@
         var s = document.createElement('strong');
         s.textContent = ' ' + plural(result.images, 'image') + ' named ' + names.join(', ') + '.';
         mode.appendChild(s);
-        mode.appendChild(document.createTextNode(' Word keeps pasted images in a temporary folder this page cannot read, so save each image with its name next to your Markdown file.'));
+        mode.appendChild(document.createTextNode(' Word keeps pasted images in a temporary folder this page can\'t read. Save each one under its name next to your Markdown file.'));
       }
     } else {
       mode.textContent = 'Converted as plain text. Paste from Word or Google Docs to keep headings, lists, and tables.';
@@ -220,7 +220,7 @@
     var result = WordToMd.htmlToMarkdown(html);
     input.value = text || new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
     render(result, 'html');
-    say('Converted. ' + plural(result.markdown.length, 'character') + ' of Markdown are ready to copy.');
+    say('Converted. ' + plural(result.markdown.length, 'character') + ' of Markdown, ready to copy.');
   });
 
   // Typing or editing after a formatted paste switches to the text in the box.
@@ -251,7 +251,7 @@
 
   document.getElementById('copy').addEventListener('click', function () {
     var md = output.value;
-    if (!md) { say('Nothing to copy yet. Paste something on the left first.'); return; }
+    if (!md) { say('Nothing to copy yet. Paste something in first.'); return; }
     function done() { say('Copied ' + plural(md.length, 'character') + ' of Markdown.'); }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(md).then(done, fallback);
@@ -261,13 +261,13 @@
       output.select();
       var ok = document.execCommand('copy');
       output.hidden = wasHidden;
-      if (ok) done(); else say('Copying was blocked. Select the Markdown and copy it yourself.');
+      if (ok) done(); else say('Your browser blocked the copy. Select the Markdown and copy it yourself.');
     }
   });
 
   document.getElementById('download').addEventListener('click', function () {
     var md = output.value;
-    if (!md) { say('Nothing to download yet. Paste something on the left first.'); return; }
+    if (!md) { say('Nothing to download yet. Paste something in first.'); return; }
     var heading = md.match(/^#{1,6}\s+(.+)$/m);
     var name = heading ? heading[1].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) : '';
     var file = (name || 'converted') + '.md';
