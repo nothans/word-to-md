@@ -1,55 +1,66 @@
-# Word to Markdown Converter
+# Word to Markdown
 
-A simple, elegant web utility that converts Microsoft Word document content into clean Markdown format. Perfect for technical writers, bloggers, and anyone who needs to convert formatted content from Word to Markdown quickly.
+A web page that turns text copied from Microsoft Word or Google Docs into clean Markdown.
+It keeps headings, bold and italic, links, nested lists, tables, and code, and it runs entirely in your browser.
+
+Use it at https://nothans.github.io/word-to-md/.
+
+## Quick start
+
+1. Copy from your Word or Google Docs document.
+2. Paste into the left box on https://nothans.github.io/word-to-md/.
+3. Copy the Markdown on the right, or download it as a `.md` file.
+
+To run it from a copy of this repo, open `index.html` in a browser, or serve the folder with any static file server:
+
+```bash
+uv run --no-project python -m http.server 8000
+```
+
+## Example
+
+Part of the output for a Word paste with a heading, a bulleted list with a nested item, a line in Courier New, and a table (excerpt):
+
+````markdown
+## Shopping list
+
+- Apples
+  - Green ones
+- Bread
+
+```
+npm install --save my_package
+```
+
+| Board | Price |
+| --- | --- |
+| UNO R4 WiFi | $27.50 |
+````
+
+The full input and output are in `test/fixtures/word-desktop.html` and `test/fixtures/word-desktop.md`.
 
 ## Features
 
-- **Preserves Formatting**: Maintains headings, bold, italic, links, lists, and other common formatting
-- **Cleans Word Junk**: Automatically removes Word's messy HTML, inline styles, mso- classes, and XML metadata
-- **Smart Bullet Points**: Detects and converts various bullet characters (•, ●, ○, –, etc.) to proper Markdown lists
-- **Live Preview**: Switch between raw Markdown and rendered HTML preview
-- **One-Click Copy**: Copy the converted Markdown to your clipboard instantly
-- **Download Option**: Save your converted content as a .md file
-- **Real-time Stats**: See character, word, and line counts as you work
-- **No Installation**: Runs entirely in your browser - no server required
+- Rebuilds Word's lists, which Word copies as indented paragraphs, as real nested Markdown lists, bulleted or numbered
+- Reads the bold, italic, strikethrough, and monospace styles Google Docs and Word Online use instead of tags
+- Turns paragraphs set in a monospace font into code blocks, and monospace words into inline code
+- Writes Word tables as GFM tables, with the first row as the header
+- Names images Word kept on your computer `image-1.png`, `image-2.png`, and says so, since a web page cannot read them
+- Converts plain text as it is, turning bullet characters at the start of a line into list items
+- Previews the result, sanitized with DOMPurify, and copies or downloads it
 
-## Usage
+## Limits
 
-1. Open `index.html` in your web browser
-2. Copy formatted content from your Word document
-3. Paste it into the left text area
-4. The converter automatically:
-   - Captures Word's HTML formatting
-   - Strips out unnecessary markup
-   - Converts to clean Markdown
-5. View the result in Markdown or Preview tab
-6. Click "Copy" to copy to clipboard or "Download .md" to save as a file
+- Images pasted from Word desktop are not copied; save them with the names the page gives.
+- Merged table cells, footnotes, comments, and tracked changes are not converted.
+- Word's Title style and Heading 1 both become level 1 headings.
 
-## How It Works
+## Tests
 
-The converter uses two powerful libraries:
+`test/index.html` converts the fixtures in `test/fixtures/` and the cases listed in the page, and compares each with the expected Markdown.
+Serve the folder over http (the test page loads its fixtures with `fetch`) and open `/test/`.
 
-- **[Turndown.js](https://github.com/mixmark-io/turndown)** - Converts HTML to Markdown
-- **[Marked.js](https://marked.js.org/)** - Renders Markdown as HTML for preview
+## Development
 
-When you paste from Word:
-1. The paste event handler captures Word's HTML formatting from the clipboard
-2. Custom cleaning functions remove Word-specific markup (mso- classes, inline styles, XML tags)
-3. Turndown.js converts the cleaned HTML to Markdown
-4. Additional post-processing handles bullet points and line breaks
-5. Marked.js renders the preview on demand
-
-## Supported Formatting
-
-- **Headings** (H1-H6)
-- **Bold** and *Italic* text
-- [Links](https://example.com)
-- Bullet lists
-- Numbered lists
-- Code blocks
-- Blockquotes
-- Tables (basic)
-
-## Credits
-
-Created by [NotHans](https://nothans.com)
+Everything is plain HTML, CSS, and JavaScript with no build step.
+`convert.js` holds the conversion, `index.html` the page, and `vendor/` pinned copies of Turndown, its GFM plugin, Marked, and DOMPurify (versions and licenses in `vendor/README.md`).

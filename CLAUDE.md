@@ -1,45 +1,36 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code in this repository.
 
-## Project Overview
+## What it is
 
-This is a single-page web application that converts Microsoft Word document content to Markdown. The entire application is contained in `index.html` with no build process, dependencies, or server required.
+A static page that converts text pasted from Word or Google Docs into Markdown, live at https://nothans.github.io/word-to-md/ (GitHub Pages from `main`).
+No build step and no dependencies to install.
 
-## Running the Application
+## Layout
 
-Simply open `index.html` in a web browser. No build, install, or server commands needed.
+- `index.html`: the page (layout, styles, paste handling, tabs, copy, download).
+- `convert.js`: the conversion as plain functions on `window.WordToMd` (`htmlToMarkdown`, `textToMarkdown`, `looksLikeHtml`), so the tests can run it without the page.
+- `vendor/`: pinned copies of Turndown, turndown-plugin-gfm, Marked, and DOMPurify; versions and licenses in `vendor/README.md`. Never load these from a CDN.
+- `test/index.html`: converts `test/fixtures/*.html` and inline cases and compares them with the expected Markdown. Serve the folder over http and open `/test/`.
 
-## Architecture
+## How a formatted paste converts (`convert.js`)
 
-**Single-file design**: All HTML, CSS, and JavaScript are in `index.html` (~700 lines total)
+1. Parse the clipboard HTML with `DOMParser` (nothing loads or runs), drop comments, `style`, `meta`, and Office namespace tags.
+2. Word's Title style becomes `h1`.
+3. Paragraphs with `mso-list: lN levelM` become real nested `ul`/`ol` (the marker in the `mso-list:Ignore` span decides bullet or number).
+4. Paragraphs set entirely in a monospace font become one fenced code block per run.
+5. Styles become tags: bold, italic, strikethrough, monospace (Google Docs and Word Online); the Google Docs `docs-internal-guid` wrapper is unwrapped.
+6. Tables get a header row and one line per cell; local `file:` images are renamed `image-N.png`.
+7. Turndown with the GFM plugin writes the Markdown; list items use one space after the marker, and `|` is escaped.
 
-**Key processing pipeline** (in index.html:504-598):
-1. `cleanWordHTML()` - Strips Word-specific markup (mso- classes, inline styles, XML tags, o:p tags)
-2. `turndownService.turndown()` - Converts cleaned HTML to Markdown via Turndown.js
-3. `cleanBulletPoints()` - Post-processes to handle various bullet characters (•, ●, ○, –, etc.)
-4. `updatePreview()` - Renders Markdown as HTML via Marked.js
+Plain text is kept as it is, with bullet characters at the start of a line turned into `- `.
 
-**Paste event handling** (index.html:659-676):
-- Intercepts paste event with `e.preventDefault()`
-- Extracts HTML from clipboard via `clipboardData.getData('text/html')`
-- This preserves Word's formatting as HTML instead of plain text
+## Style
 
-**Tab switching** (index.html:600-617):
-- Two views: raw Markdown textarea and rendered HTML preview
-- Uses absolute positioning with opacity transitions
-- Both views exist in DOM simultaneously; visibility toggled via `.active` class
+The look matches https://nothans.github.io/: charcoal `#252525`, panel `#2d2d2d`, NotHans Blue `#1585B5` for accents, `#106b92` for the primary button, links `#6cc0e6`, Oxygen.
+No gradients, glows, or pure black; every text color meets 4.5:1.
 
-## External Dependencies (CDN)
+## Before a change ships
 
-- **Turndown.js** - HTML to Markdown conversion
-- **Marked.js** - Markdown to HTML rendering (for preview)
-- **Material Icons** - Footer icons
-
-## Styling Notes
-
-The app uses a purple gradient theme (`#667eea` to `#764ba2`) matching the NotHans brand. Footer follows the if.nothans.com pattern: icons + text + version + link.
-
-## Version
-
-Current version: v1.0.0 (hardcoded in footer)
+Run the tests (all must pass), paste the fixtures into the page at 1440 and 390 px wide, and check the console stays clean.
