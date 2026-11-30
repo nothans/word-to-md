@@ -64,3 +64,8 @@ Serve the folder over http (the test page loads its fixtures with `fetch`) and o
 
 Everything is plain HTML, CSS, and JavaScript with no build step.
 `convert.js` holds the conversion, `index.html` the page, and `vendor/` pinned copies of Turndown, its GFM plugin, Marked, and DOMPurify (versions and licenses in `vendor/README.md`).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+The libraries in `vendor/` keep their own licenses, listed in `vendor/README.md`.
